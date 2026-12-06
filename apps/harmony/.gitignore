@@ -1,0 +1,15 @@
+/local.properties
+/.hvigor/
+/.ohpm/
+/oh_modules/
+/build/
+/entry/.preview/
+/entry/build/
+/entry/oh_modules/
+/entry/src/main/resources/rawfile/mobile/
+*.p12
+*.p7b
+*.cer
+
+/.sign/
+/.idea/
