@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { harmonyPlatform } from "./platform";
+import { createHarmonyBack, harmonyPlatform } from "./platform";
 import type { CameraPermission } from "@/mobile/platform";
 
 function mockBridge() {
@@ -48,5 +48,31 @@ describe("HarmonyOS mobile platform", () => {
     expect(await secrets.get("token.demo")).toBeNull();
     await secrets.remove("token.demo");
     expect(bridge.removeSecret).toHaveBeenCalledWith("token.demo");
+  });
+});
+
+describe("HarmonyOS system back", () => {
+  it("handles the top layer first and consumes only one step", () => {
+    const back = createHarmonyBack();
+    const root = vi.fn(() => true);
+    const sheet = vi.fn(() => true);
+    const removeRoot = back.add(root);
+    const removeSheet = back.add(sheet);
+    expect(back.dispatch()).toBe(true);
+    expect(sheet).toHaveBeenCalledOnce();
+    expect(root).not.toHaveBeenCalled();
+    removeSheet();
+    expect(back.dispatch()).toBe(true);
+    expect(root).toHaveBeenCalledOnce();
+    removeRoot();
+    expect(back.dispatch()).toBe(false);
+  });
+
+  it("skips an unhandled layer and allows default at the root", () => {
+    const back = createHarmonyBack();
+    const handler = vi.fn(() => false);
+    back.add(handler);
+    expect(back.dispatch()).toBe(false);
+    expect(handler).toHaveBeenCalledOnce();
   });
 });

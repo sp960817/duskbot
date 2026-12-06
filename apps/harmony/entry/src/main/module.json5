@@ -6,7 +6,7 @@
     "abilities": [{
       "name": "EntryAbility", "srcEntry": "./ets/entryability/EntryAbility.ets",
       "exported": true, "label": "$string:app_name",
-      "startWindowIcon": "$media:app_icon", "startWindowBackground": "$color:start_window",
+      "icon": "$media:dusk_launcher", "startWindowIcon": "$media:dusk_launcher", "startWindowBackground": "$color:start_window",
       "skills": [{ "entities": ["entity.system.home"], "actions": ["ohos.want.action.home"] }]
     }],
     "requestPermissions": [

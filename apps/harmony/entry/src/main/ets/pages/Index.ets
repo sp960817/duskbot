@@ -284,6 +284,7 @@ class NativeBridge {
 struct Index {
   private controller: webview.WebviewController = new webview.WebviewController();
   private bridge: NativeBridge = new NativeBridge();
+  private backPending: boolean = false;
 
   aboutToAppear(): void {
     this.bridge.attach(this.getUIContext().getHostContext() as common.UIAbilityContext,
@@ -311,6 +312,28 @@ struct Index {
     try { this.controller.deleteJavaScriptRegister('DuskHarmonyNative'); } catch (_) {}
   }
 
+  onBackPress(): boolean {
+    if (this.backPending) return true;
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    this.backPending = true;
+    try {
+      const url = this.controller.getUrl();
+      if (!(url === HOME + '/index.html' || url.startsWith(HOME + '/index.html#') ||
+          url.startsWith(HOME + '/index.html?'))) {
+        this.backPending = false;
+        return false;
+      }
+      this.controller.runJavaScript('window.__duskHarmonyBack?.()').then((result: string) => {
+        hilog.info(0x0000, 'DuskHarmony', 'System back handled: %{public}s', result === 'true' ? 'yes' : 'no');
+        if (result === 'false') return ctx.moveAbilityToBackground();
+        return Promise.resolve();
+      }).catch(() => {}).finally(() => { this.backPending = false; });
+      return true;
+    } catch (_) {
+      this.backPending = false;
+      return false;
+    }
+  }
   private response(url: string): WebResourceResponse {
     if (!url.startsWith(HOME + '/')) return null!;
     const response = new WebResourceResponse();
